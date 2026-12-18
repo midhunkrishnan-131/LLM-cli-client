@@ -2,6 +2,8 @@
 
 A Python command-line LLM client demonstrating multi-turn vs. stateless requests, streaming with TTFT (time-to-first-token) measurement, provider token/cost accounting, explicit stop-reason handling, retry/backoff policy, token-budget context trimming, strict JSON-Schema structured extraction, and a validated tool-calling loop.
 
+**Tech stack:** Python, the OpenAI Python SDK (Chat Completions and the Responses token-count endpoint), python-dotenv, and Pydantic, with pytest for the local tests.
+
 ## Key Capabilities
 
 - **Multi-Turn & Stateless Modes:** Maintains conversation history by default; `/stateless` sends isolated requests without prior history.
@@ -56,3 +58,16 @@ pytest -q
 ```
 
 See [`llm-cli-client/README.md`](llm-cli-client/README.md) for the complete requirements map, pricing configuration, and evidence capture guide.
+
+## Configuration
+
+`assistant.py` loads `llm-cli-client/.env` (created from `.env.example`) with python-dotenv. Variables already set in the process environment take precedence. Never commit `.env`.
+
+| Variable | Purpose | Default in code |
+|---|---|---|
+| `OPENAI_API_KEY` | API key sent to the OpenAI client. Required: `assistant.py` and `stateless_demo.py` exit if it is missing. | None |
+| `OPENAI_MODEL` | Model used for chat, stateless, structured-extraction and tool-calling requests, and for history token counting. | `gpt-4o-mini` |
+| `INPUT_USD_PER_MILLION` | Input-token price in USD per 1M tokens, used for the per-turn cost estimate. | `0.15` |
+| `OUTPUT_USD_PER_MILLION` | Output-token price in USD per 1M tokens, used for the per-turn cost estimate. | `0.60` |
+| `MAX_OUTPUT_TOKENS` | `max_tokens` for normal streamed chat turns. The `/invoice` and `/tool` requests use a fixed `max_tokens=300`, and `/stateless` uses fixed limits. | `500` |
+| `CONTEXT_TOKEN_BUDGET` | Maximum provider-counted tokens for the conversation history before the oldest user/assistant turns are dropped. | `6000` |
