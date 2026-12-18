@@ -70,3 +70,5 @@ pytest -q
 ```
 
 These tests cover calculator validation and regex extraction locally; API-backed behaviour requires a valid key and network connection.
+
+See the [root README](../README.md) for a repository overview, the tech stack, and the configuration table.
